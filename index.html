@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Loża Atanor — posiedzenie, które musisz przetrwać</title>
+<meta name="description" content="Gra top-down w stylu GTA 1 osadzona w loży masońskiej Atanor. Zejdź do piwnicy, wpisz się do księgi, weź fartuch i przetrwaj posiedzenie: agapę, gawędę i trzy uderzenia młotkiem." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&family=Archivo+Black&display=swap" rel="stylesheet" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d0b09'/%3E%3Cpath d='M16 5l9 22h-4l-5-13-5 13H7z' fill='%23d9ad4a'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app">
+  <canvas id="game" aria-label="Plansza gry Loża Atanor"></canvas>
+
+  <!-- ============ HUD ============ -->
+  <div class="hud" id="hud">
+    <div class="ticker" id="ticker"><span id="tickerText"></span></div>
+    <div class="hud-bar">
+      <div class="hud-mission">
+        <span class="mission-tag">ZADANIE</span>
+        <span class="mission-text" id="mission">Zejdź schodami do loży Atanor</span>
+      </div>
+      <div class="hud-bars">
+        <div class="bar-row">
+          <span class="bar-label">CIERPLIWOŚĆ</span>
+          <div class="bar"><div class="bar-fill" id="patienceFill"></div></div>
+          <span class="bar-num" id="patienceNum">100</span>
+        </div>
+        <div class="bar-row bar-row-small">
+          <span class="bar-label">GODNOŚĆ</span>
+          <span class="bar-num" id="cashNum">100 pkt</span>
+          <span class="bar-label">HISTORIE</span>
+          <span class="bar-num" id="ticketNum">0</span>
+        </div>
+      </div>
+      <div class="stars" id="stars" aria-label="Cierpliwość"></div>
+      <div class="hud-buttons">
+        <button class="icon-btn" id="muteBtn" aria-label="Dźwięk">♪</button>
+        <button class="icon-btn" id="floorBtn" aria-label="Wariant światła">▦</button>
+        <button class="icon-btn" id="pauseBtn" aria-label="Pauza">II</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ MINIGRA MŁOTKA ============ -->
+  <div class="minigame" id="minigame" hidden>
+    <div class="mg-head">
+      <span class="mg-name" id="mgName">CZCIGODNY MISTRZ</span>
+      <span class="mg-line" id="mgLine">Raz. Wyraźnie.</span>
+    </div>
+    <div class="mg-track" id="mgTrack">
+      <div class="mg-zone" id="mgZone"></div>
+      <div class="mg-marker" id="mgMarker"></div>
+    </div>
+    <div class="mg-hint">SPACJA / E — uderz w złotym polu</div>
+    <div class="mg-pips" id="mgPips"></div>
+  </div>
+
+  <!-- ============ MOBILE ============ -->
+  <div class="touch" id="touch">
+    <div class="stick" id="stick"><div class="stick-knob" id="stickKnob"></div></div>
+    <button class="act-btn" id="actBtn">E</button>
+  </div>
+
+  <!-- ============ EKRANY ============ -->
+  <section class="screen screen-title" id="titleScreen">
+    <div class="title-wrap">
+      <div class="kicker">Warszawa · piwnica, schody w dół, loża Atanor</div>
+      <h1 class="game-title">ATANOR</h1>
+      <p class="title-sub">Jesteś bratem na pierwszym posiedzeniu. Masz fartuch, miejsce przy stole i cierpliwość, która zaraz zostanie wystawiona na próbę.</p>
+      <div class="title-grid">
+        <div class="ctrl-card">
+          <h3>STEROWANIE</h3>
+          <p><b>WASD / strzałki</b> — chodzenie po loży</p>
+          <p><b>E / spacja</b> — gadaj, siadaj, uderz młotkiem</p>
+          <p><b>F</b> — zmień światło loży (3 warianty)</p>
+          <p><b>Na telefonie</b> — gałka + przycisk E</p>
+        </div>
+        <div class="ctrl-card">
+          <h3>PORZĄDEK POSIEDZENIA</h3>
+          <p>Zejdź schodami i wpisz się do księgi w przedsionku.</p>
+          <p>Szatnia po lewej: płaszcz i fartuch z szafki.</p>
+          <p>Agapa: duży stół, dwanaście krzeseł, gawęda Mówcy.</p>
+          <p>Świątynia na końcu: miejsce przy ołtarzu i trzy uderzenia młotkiem.</p>
+        </div>
+      </div>
+      <button class="big-btn" id="startBtn">SCHODZĘ W DÓŁ</button>
+      <p class="tiny-note">Loża, bracia i wszystkie historyjki są fikcyjne. Podobieństwo do prawdziwych posiedzeń jest w pełni zamierzone.</p>
+    </div>
+  </section>
+
+  <section class="screen screen-end" id="endScreen" hidden>
+    <div class="end-card">
+      <div class="kicker" id="endKicker">POSIEDZENIE ZAMKNIĘTE</div>
+      <h2 class="end-title" id="endTitle">WYCHODZISZ Z LOŻY</h2>
+      <p class="end-sub" id="endSub">Protokół przeżył. Młotek też.</p>
+      <div class="stats" id="endStats"></div>
+      <button class="big-btn" id="againBtn">JESZCZE RAZ</button>
+    </div>
+  </section>
+
+  <div class="pause-overlay" id="pauseOverlay" hidden>
+    <div class="end-card small">
+      <h2 class="end-title">PAUZA</h2>
+      <p class="end-sub">Brat Mówca zrobi przerwę. Krótką. To znaczy długą.</p>
+      <button class="big-btn" id="resumeBtn">WRACAM</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
